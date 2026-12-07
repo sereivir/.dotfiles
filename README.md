@@ -97,13 +97,39 @@ sudo nixos-rebuild switch --rollback
 
 Edit `modules/desktop/hyprland/hyprland.lua`, then rebuild. Home Manager
 installs a read-only symlink at `~/.config/hypr/hyprland.lua`.
-The original Lua config was copied unchanged.
+The original Lua config was copied, then the unused sample `epic-mouse-v1`
+device rule was removed during cleanup.
 
 The earlier `hyprland.lua.backup` was preserved as
 `~/.config/hypr/hyprland.lua.backup-before-dotfiles-20261206-212213`.
 Home Manager can use the `.backup` name during first activation. If a
 future activation reports a backup collision, preserve that backup under
 another name rather than deleting it.
+
+## Generation retention
+
+The systemd-boot menu shows at most **3 NixOS generations**. Daily automatic
+garbage collection deletes profile generations older than **10 days** and
+collects unreferenced store files. Missed cleanup runs are caught up after boot.
+These limits are independent: this does not guarantee three generations remain
+available if older generations exceed ten days. Active/current generations and
+other GC roots can retain store files.
+
+## Login screen
+
+`modules/desktop/login.nix` uses greetd with **tuigreet**, a text-only login
+prompt with a clock and a remembered username. Authentication still requires
+your password, then starts Hyprland through UWSM. This replaces ReGreet and
+does not change Noctalia's in-session lock screen.
+
+To apply without disrupting the current desktop session:
+
+```sh
+sudo nixos-rebuild boot --flake /home/andres/.dotfiles#mango
+```
+
+Reboot when ready to see the new login. If login fails, use Ctrl+Alt+F2 to
+sign in on another console, or select the previous NixOS generation at boot.
 
 ## Noctalia
 
@@ -163,3 +189,16 @@ interactive sudo password.
 Validation after reorganizing: flake checks, a full system build, Noctalia
 validation, matching package sets and compatibility versions, and byte-for-byte
 comparison of both desktop configuration files against the snapshot all passed.
+
+## Cleanup review
+
+- Removed the duplicate Home Manager Git declaration; Git remains installed
+  system-wide.
+- Removed an empty user package list and empty directories from the old layout.
+- Removed the sample Hyprland `epic-mouse-v1` device rule, which did not match
+  any connected device.
+- Kept Dunst and Hyprlauncher pending a usage decision. They are not explicitly
+  started or bound by this Hyprland config; the launcher shortcut uses Fuzzel.
+- Kept Hyprpaper and nm-applet because the current session starts both.
+- Kept all imported feature modules, compatibility versions, the lockfile,
+  hardware configuration, and external backups.

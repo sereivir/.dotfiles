@@ -2,6 +2,14 @@
 
 {
   nixpkgs.config.allowUnfree = true;
+  # Remove old profile generations and then collect unreferenced store paths.
+  nix.gc = {
+    automatic = true;
+    dates = "daily";
+    persistent = true;
+    options = "--delete-older-than 10d";
+  };
+
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     substituters = [ "https://hyprland.cachix.org" ];
