@@ -11,10 +11,9 @@ packages, Hyprland settings, and Noctalia settings remain Andres's.
 .
 ├── flake.nix                 # Inputs and machine definitions
 ├── flake.lock                # Exact dependency versions
-├── hosts/
-│   └── mango/
-│       ├── default.nix       # Features this PC imports; machine/user identity
-│       └── hardware.nix      # Generated disk and hardware settings
+├── mango/
+│   ├── default.nix           # Features this PC imports; machine/user identity
+│   └── hardware.nix          # Generated disk and hardware settings
 └── modules/
     ├── base/                 # Common locale, user, Nix, user directories
     ├── hardware/             # NVIDIA graphics and PipeWire audio
@@ -33,7 +32,7 @@ server/self-hosting features to put there. Add it when needed.
 
 ### How this organization works
 
-`flake.nix` selects `hosts/mango/default.nix`. That file imports only the
+`flake.nix` selects `mango/default.nix`. That file imports only the
 features this machine needs. Importing a directory loads its `default.nix`.
 
 Each feature file is a **NixOS module**. It may configure the system directly
@@ -46,7 +45,7 @@ Small application-only modules just install the existing package; they do
 not invent new application settings.
 
 Machine-specific settings (hostname, boot loader, disks, time zone, user
-identity, compatibility versions) belong in `hosts/mango/`. These feature
+identity, compatibility versions) belong in `mango/`. These feature
 modules currently target the existing user `andres`; reusing them for a
 different username would require adapting that name.
 
@@ -54,7 +53,7 @@ different username would require adapting that name.
 
 | What you want to change | File |
 | --- | --- |
-| Which features this PC uses | `hosts/mango/default.nix` |
+| Which features this PC uses | `mango/default.nix` |
 | NVIDIA driver settings | `modules/hardware/nvidia-gpu.nix` |
 | Audio settings | `modules/hardware/pipewire.nix` |
 | Keyboard shortcuts, monitors, appearance | `modules/desktop/hyprland/hyprland.lua` |
@@ -65,7 +64,7 @@ different username would require adapting that name.
 | Binary caches and Nix options | `modules/base/nix.nix` |
 
 To add an application, create its module in `modules/programs/`, then import
-it from `hosts/mango/default.nix`. Keeping it in a file alone does not enable
+it from `mango/default.nix`. Keeping it in a file alone does not enable
 it: the import is what activates the feature.
 
 ## Check and apply
@@ -76,7 +75,7 @@ been overwritten.
 ```sh
 cd ~/.dotfiles
 # Make any newly created files visible to the Git-backed flake.
-git add --intent-to-add hosts modules
+git add --intent-to-add mango modules
 nix flake check --no-update-lock-file
 nix build .#nixosConfigurations.mango.config.system.build.toplevel --no-link
 sudo nixos-rebuild switch --flake /home/andres/.dotfiles#mango
