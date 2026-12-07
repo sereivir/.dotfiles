@@ -52,8 +52,15 @@
      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
      wget
      git
+     fastfetch
      opencode
+     fuzzel
    ];
+
+   programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true;
+   };
 
    programs.hyprland = {
     enable = true;
