@@ -19,14 +19,8 @@
         inherit system;
 
         modules = [
-          ./configuration.nix
+          ./hosts/mango
           home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "backup";
-            home-manager.users.andres = import ./home.nix;
-          }
         ];
       };
     };

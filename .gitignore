@@ -1,0 +1,8 @@
+# Build outputs and editor/backup files must not be published.
+/result
+/result-*
+*.backup
+*.bak
+*~
+.env
+.env.*
