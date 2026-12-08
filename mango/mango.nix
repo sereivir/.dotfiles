@@ -1,14 +1,44 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [
     ./hardware.nix
     
-    ../modules/base
-    ../modules/desktop/niri
-    ../modules/desktop/rofi
-    ../modules/apps
-    ../modules/ai/opencode.nix
+    ../modules/desktop/niri/niri.nix
+    ../modules/desktop/rofi/rofi.nix
+    ../modules/apps/discord/discord.nix
+    ../modules/apps/spotify/spotify.nix
+    ../modules/ai/opencode/opencode.nix
+  ];
+
+  # Foundation: Nix, networking, editors, and everyday tools.
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
+  networking.networkmanager.enable = true;
+
+  programs.git.enable = true;
+  programs.firefox.enable = true;
+  programs.yazi.enable = true;
+
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+    viAlias = true;
+    vimAlias = true;
+  };
+
+  environment.systemPackages = with pkgs; [
+    kitty
+    curl
+    wget
+    unzip
+    ripgrep
+    fd
+    vscode
+    fastfetch
   ];
 
   networking.hostName = "mango";

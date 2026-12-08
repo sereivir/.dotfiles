@@ -1,24 +1,21 @@
-# Minimal mango configuration
+# Mango NixOS configuration
 
-A fresh starting point: Niri and OpenCode, plus the essentials needed to boot,
-log in, use networking, edit this Git-backed flake, and drive the NVIDIA GPU.
+NixOS configuration for `mango`: Niri, a password-protected login screen,
+desktop services, applications, and the essentials for networking and NVIDIA.
 
 ```text
 flake.nix
 flake.lock
 mango/
-  default.nix                # Machine, user, networking, NVIDIA, imports
+  mango.nix                  # Foundation tools, machine, user, networking, NVIDIA, imports
   hardware.nix               # Existing disks and boot hardware; preserve this
 modules/
-  base/default.nix            # Alacritty, Git, Neovim, CLI essentials, Nix and networking
-  ai/opencode.nix
-  desktop/niri/
-    default.nix              # Enable Niri and manage its configuration
-    config.kdl               # Minimal Niri settings
-  desktop/rofi/default.nix    # Rofi launcher with Wayland support
-  apps/default.nix            # Explicit list of application modules
-  apps/discord/default.nix    # Discord on Wayland (nixpkgs#596428 backport)
-  apps/spotify/default.nix    # Spotify
+  ai/opencode/opencode.nix
+  desktop/niri/niri.nix       # Niri, greetd, Waybar, locking, desktop services
+  desktop/niri/config.kdl     # Niri settings (live-reloaded)
+  desktop/rofi/rofi.nix       # Rofi launcher with Wayland support
+  apps/discord/discord.nix    # Discord on Wayland (nixpkgs#596428 backport)
+  apps/spotify/spotify.nix    # Spotify
 ```
 
 ## Apply safely
@@ -34,23 +31,26 @@ sudo nixos-rebuild boot --flake /home/andres/.dotfiles#mango
 Reboot when ready. `boot` prepares the next boot without tearing down your
 current graphical session.
 
-There is no graphical login manager. Log in as `andres` at the console.
-Run `opencode` there to continue working, or `niri-session` to start Niri.
-Alacritty and Rofi (with Wayland support) are installed. In Niri, Super+Space
-opens the application launcher, Super+Q opens Alacritty, Super+Shift+Q closes
-the focused window, and Super+Shift+E quits.
-No bar, wallpaper utility, browser, or sound setup is installed yet.
+Greetd runs the terminal-style tuigreet login screen on tty1, with `andres`
+prefilled. Enter your user password to start Niri (no automatic login).
+Kitty, Rofi, and Fuzzel are installed. In Niri, Super+Space opens Rofi,
+Super+Q opens Kitty, Super+Alt+L locks the screen, Super+Shift+Q closes
+the focused window, and Super+Shift+E quits back to the login screen.
+Home Manager starts Waybar, Mako notifications, the polkit agent, and Swayidle.
+Swayidle locks after 10 minutes of inactivity and before sleep.
+Niri's NixOS module enables desktop portals, GNOME Keyring, polkit, and the
+PAM support needed to unlock Swaylock. Xwayland Satellite supports X11 apps.
+Swaybg is installed, but no wallpaper is configured. No sound setup is
+configured here yet.
 Use Ctrl+Alt+F2 to reach another console when needed.
 For networking, use `nmcli`; `nmcli --ask device wifi connect "SSID"` can
 connect to Wi-Fi without putting a password in shell history.
 
 Existing personal files, application data, credentials, and unmanaged
-`~/.config` settings have NOT been deleted. The existing unmanaged
-`~/.config/niri/config.kdl` will be moved to `config.kdl.backup` by Home Manager
-on activation, and replaced with a managed link to the repository configuration.
-If that backup name already exists at activation time, preserve it under another
-name first; do not overwrite it.
-Home Manager will remove its old managed configuration links on activation.
+`~/.config` settings have NOT been deleted. If an unmanaged file conflicts
+with a Home Manager-managed file, Home Manager backs it up with the `.backup`
+extension on activation. If that backup name already exists, preserve it
+under another name first; do not overwrite it.
 Packages installed separately outside this configuration are not removed.
 
 ## Working from dotfiles
@@ -66,35 +66,107 @@ privileged rebuild.
 
 Niri settings live in `modules/desktop/niri/config.kdl`. Edit that source,
 validate with `niri validate --config modules/desktop/niri/config.kdl`, and
-rebuild. Importing `modules/desktop/niri` loads its `default.nix`.
-Home Manager places the built configuration at `~/.config/niri/config.kdl`.
+rebuild when changing the Nix module. `modules/desktop/niri/niri.nix` enables Niri.
+Home Manager links `~/.config/niri/config.kdl` to the repository file, so edits
+to `config.kdl` are live-reloaded without rebuilding.
+
+## NixOS and Home Manager
+
+`flake.nix` selects `mango/mango.nix` and enables the Home Manager integration.
+`mango/mango.nix` imports each feature by its explicit `.nix` path. All of these
+settings are merged into one system configuration.
+
+Inside `modules/desktop/niri/niri.nix`:
+
+- The outer block configures NixOS: enabling Niri and the greetd login service.
+- `home-manager.users.andres` configures your user: Waybar, notifications,
+  locking, the permission agent, and the Niri configuration link.
+- Each function requests its own arguments. The outer `config` is the NixOS
+  configuration; the inner `config` is your Home Manager configuration.
+  Request `pkgs` in the function where you use packages.
+
+Home Manager is applied through the NixOS rebuild; a separate
+`home-manager switch` is not needed for this setup.
+
+## Login and desktop startup
+
+The startup flow is:
+
+```text
+Boot → greetd → tuigreet (andres prefilled) → password authentication
+     → niri-session → Niri and graphical-session.target → desktop services
+```
+
+`greeter` in `services.greetd.settings.default_session.user` runs the login
+interface, not your desktop. Tuigreet's `--user andres` prefills your username;
+it does not bypass password authentication.
+
+### Waybar
+
+Waybar is managed by your user systemd instance:
+
+```nix
+programs.waybar = {
+  enable = true;
+  systemd.enable = true;
+  systemd.target = "graphical-session.target";
+};
+```
+
+`enable` installs Waybar, `systemd.enable` creates its service, and the target
+connects its startup and lifetime to the graphical session.
+
+An earlier configuration used `niri-session.target`, which does not exist in
+the installed Niri version. Waybar was installed but never automatically
+started. `graphical-session.target` is the target this version actually uses.
+Do not also add `spawn-at-startup "waybar"` to `config.kdl`; that would create
+a second startup mechanism and can launch duplicate bars.
+
+To diagnose or start Waybar in an existing graphical session:
+
+```sh
+systemctl --user status waybar.service --no-pager
+journalctl --user -b -u waybar.service --no-pager -n 50
+systemctl --user start waybar.service
+```
+
+A manual start only affects the current session. Rebuild the corrected Nix
+configuration to make automatic startup persistent.
 
 ## Build up from here
 
-Add a feature module, import it from `mango/default.nix`, and rebuild.
-Keep everyday applications in `modules/apps/<app>/default.nix` (for example,
-`modules/apps/discord/default.nix`). The machine imports `../modules/apps`,
-which loads `modules/apps/default.nix`. That file explicitly imports each app:
+`mango/mango.nix` holds the machine's foundation, including Nix settings,
+networking, editors, and essential tools. These settings and the imported
+modules are combined into one system build, not installed in separate stages.
+
+Each feature has a named `.nix` file inside its own folder. Add a feature module
+and list its full path in `mango/mango.nix`. For example, application modules live in
+`modules/apps/`, and the machine imports them directly:
 
 ```nix
 {
   imports = [
-    ./discord
-    ./spotify
+    ../modules/apps/discord/discord.nix
+    ../modules/apps/spotify/spotify.nix
   ];
 }
 ```
 
-Paths are relative to the file containing them. Each app directory loads its
-own `default.nix`. To add another app, create its module and add `./<app>` to
-this list. Remove its entry to stop including that module. Creating a folder
-alone does not enable an app, and no directory is scanned automatically.
+Paths are relative to the file containing them. To add another app, create
+`modules/apps/<app>/<app>.nix` and add `../modules/apps/<app>/<app>.nix` to the
+imports in `mango/mango.nix`. Remove its entry to stop including that module. No directory
+is scanned automatically, and there are no implicit `default.nix` imports.
 For new files, first make them visible to the Git-backed flake:
 
 ```sh
-git add --intent-to-add modules
-sudo nixos-rebuild switch --flake /home/andres/.dotfiles#mango
+git add --intent-to-add mango modules
+nix flake check --no-update-lock-file
+sudo nixos-rebuild boot --flake /home/andres/.dotfiles#mango
 ```
+
+Reboot to use the new configuration. For reviewed changes that should apply
+immediately, `nixos-rebuild switch` is also available, but can affect running
+services.
 
 Compatibility versions and disk identifiers were preserved. Each successful
 `nixos-rebuild boot` or `switch` creates a system generation automatically.

@@ -19,7 +19,7 @@
         inherit system;
 
         modules = [
-          ./mango
+          ./mango/mango.nix
           home-manager.nixosModules.home-manager
         ];
       };
