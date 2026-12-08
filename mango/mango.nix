@@ -6,10 +6,12 @@
     
     ../modules/desktop/niri/niri.nix
     ../modules/desktop/rofi/rofi.nix
-    ../modules/apps/discord/discord.nix
-    ../modules/apps/spotify/spotify.nix
-    ../modules/apps/kitty/kitty.nix
-    ../modules/apps/fastfetch/fastfetch.nix
+    ../modules/apps/discord.nix
+    ../modules/apps/spotify.nix
+    ../modules/apps/steam.nix
+    ../modules/desktop/kitty/kitty.nix
+    ../modules/apps/firefox/firefox.nix
+    ../modules/desktop/fastfetch/fastfetch.nix
     ../modules/desktop/yazi/yazi.nix
     ../modules/ai/opencode/opencode.nix
   ];
@@ -23,7 +25,6 @@
   networking.networkmanager.enable = true;
 
   programs.git.enable = true;
-  programs.firefox.enable = true;
 
   programs.neovim = {
     enable = true;

@@ -7,7 +7,7 @@
     enable = true;
     useTextGreeter = true;
     settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --time --user andres --cmd ${config.programs.niri.package}/bin/niri-session";
+      command = "${pkgs.tuigreet}/bin/tuigreet --time --cmd ${config.programs.niri.package}/bin/niri-session";
       user = "greeter";
     };
   };
@@ -20,7 +20,7 @@
       programs.waybar = {
         enable = true;
         systemd.enable = true;
-        systemd.target = "graphical-session.target";
+        systemd.targets = [ "graphical-session.target" ];
       };
       services.mako.enable = true;
       services.swayidle = {
@@ -45,7 +45,7 @@
 
       xdg.configFile."niri/config.kdl".source =
         config.lib.file.mkOutOfStoreSymlink
-          "${config.home.homeDirectory}/.dotfiles/modules/desktop/niri/config.kdl";
+          "${config.home.homeDirectory}/.dotfiles/modules/desktop/niri/config/config.kdl";
     };
 
 }

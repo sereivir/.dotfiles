@@ -14,8 +14,9 @@ modules/
   desktop/niri/niri.nix       # Niri, greetd, Waybar, locking, desktop services
   desktop/niri/config.kdl     # Niri settings (live-reloaded)
   desktop/rofi/rofi.nix       # Rofi launcher with Wayland support
-  apps/discord/discord.nix    # Discord on Wayland (nixpkgs#596428 backport)
-  apps/spotify/spotify.nix    # Spotify
+  apps/discord.nix            # Discord on Wayland (nixpkgs#596428 backport)
+  apps/spotify.nix            # Spotify
+  apps/steam.nix              # Steam and Gamescope
   apps/kitty/
     kitty.nix                # Install Kitty and link its configuration
     kitty.conf               # Editable terminal settings
@@ -24,10 +25,11 @@ modules/
     config.jsonc             # Editable system-information display settings
   desktop/yazi/
     yazi.nix                 # Enable Yazi and link its configuration
-    yazi.toml                # File manager settings
-    theme.toml               # Colors and styling
-    init.lua                 # Plugin setup
-    plugins/full-border.yazi/main.lua
+    config/
+      yazi.toml              # File manager settings
+      theme.toml             # Colors and styling
+      init.lua               # Plugin setup
+      plugins/full-border.yazi/main.lua
 ```
 
 ## Apply safely
@@ -92,10 +94,10 @@ to editable files beside each module:
 | --- | --- |
 | `~/.config/kitty/kitty.conf` | `modules/apps/kitty/kitty.conf` |
 | `~/.config/fastfetch/config.jsonc` | `modules/apps/fastfetch/config.jsonc` |
-| `~/.config/yazi/yazi.toml` | `modules/desktop/yazi/yazi.toml` |
-| `~/.config/yazi/theme.toml` | `modules/desktop/yazi/theme.toml` |
-| `~/.config/yazi/init.lua` | `modules/desktop/yazi/init.lua` |
-| `~/.config/yazi/plugins/full-border.yazi` | `modules/desktop/yazi/plugins/full-border.yazi` |
+| `~/.config/yazi/yazi.toml` | `modules/desktop/yazi/config/yazi.toml` |
+| `~/.config/yazi/theme.toml` | `modules/desktop/yazi/config/theme.toml` |
+| `~/.config/yazi/init.lua` | `modules/desktop/yazi/config/init.lua` |
+| `~/.config/yazi/plugins/full-border.yazi` | `modules/desktop/yazi/config/plugins/full-border.yazi` |
 
 The existing Yazi settings and full-border plugin were copied into the
 repository. Kitty starts with its defaults; Fastfetch has an editable list
@@ -145,7 +147,7 @@ Waybar is managed by your user systemd instance:
 programs.waybar = {
   enable = true;
   systemd.enable = true;
-  systemd.target = "graphical-session.target";
+  systemd.targets = [ "graphical-session.target" ];
 };
 ```
 
@@ -175,22 +177,24 @@ configuration to make automatic startup persistent.
 networking, editors, and essential tools. These settings and the imported
 modules are combined into one system build, not installed in separate stages.
 
-Each feature has a named `.nix` file inside its own folder. Add a feature module
-and list its full path in `mango/mango.nix`. For example, application modules live in
-`modules/apps/`, and the machine imports them directly:
+Simple application modules live directly in `modules/apps/`. Apps with
+supporting configuration files or assets can have their own folder, like
+Firefox. Add a feature module and list its full path in `mango/mango.nix`:
 
 ```nix
 {
   imports = [
-    ../modules/apps/discord/discord.nix
-    ../modules/apps/spotify/spotify.nix
+    ../modules/apps/discord.nix
+    ../modules/apps/spotify.nix
+    ../modules/apps/steam.nix
   ];
 }
 ```
 
-Paths are relative to the file containing them. To add another app, create
-`modules/apps/<app>/<app>.nix` and add `../modules/apps/<app>/<app>.nix` to the
-imports in `mango/mango.nix`. Remove its entry to stop including that module. No directory
+Paths are relative to the file containing them. For a simple app, create
+`modules/apps/<app>.nix`; for an app with supporting files, create
+`modules/apps/<app>/<app>.nix`. Add the corresponding path to the imports in
+`mango/mango.nix`. Remove its entry to stop including that module. No directory
 is scanned automatically, and there are no implicit `default.nix` imports.
 For new files, first make them visible to the Git-backed flake:
 

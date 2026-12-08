@@ -8,6 +8,6 @@
     {
       xdg.configFile."kitty/kitty.conf".source =
         config.lib.file.mkOutOfStoreSymlink
-          "${config.home.homeDirectory}/.dotfiles/modules/apps/kitty/kitty.conf";
+          "${config.home.homeDirectory}/.dotfiles/modules/desktop/kitty/config/kitty.conf";
     };
 }

@@ -8,6 +8,6 @@
     {
       xdg.configFile."fastfetch/config.jsonc".source =
         config.lib.file.mkOutOfStoreSymlink
-          "${config.home.homeDirectory}/.dotfiles/modules/apps/fastfetch/config.jsonc";
+          "${config.home.homeDirectory}/.dotfiles/modules/desktop/fastfetch/config/config.jsonc";
     };
 }
