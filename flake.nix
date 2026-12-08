@@ -1,5 +1,5 @@
 {
-  description = "NixOS configuration for mango with Hyprland, Noctalia and Home Manager";
+  description = "Minimal NixOS configuration for mango with Niri and OpenCode";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

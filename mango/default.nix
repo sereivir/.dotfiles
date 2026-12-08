@@ -3,38 +3,43 @@
 {
   imports = [
     ./hardware.nix
-
+    
     ../modules/base
-    ../modules/hardware/nvidia-gpu.nix
-    ../modules/hardware/pipewire.nix
-    ../modules/network/networkmanager.nix
-
-    ../modules/desktop/hyprland.nix
-    ../modules/desktop/noctalia.nix
-    ../modules/desktop/login.nix
-    ../modules/desktop/fonts.nix
-
-    ../modules/programs/cli-tools.nix
-    ../modules/programs/discord.nix
-    ../modules/programs/file-explorer.nix
-    ../modules/programs/firefox.nix
-    ../modules/programs/kitty.nix
-    ../modules/programs/nvim.nix
-    ../modules/programs/obsidian.nix
-    ../modules/programs/spotify.nix
-    ../modules/programs/steam.nix
-    ../modules/programs/vscode.nix
+    ../modules/desktop/niri
+    ../modules/desktop/rofi
+    ../modules/apps
     ../modules/ai/opencode.nix
-    ../modules/programs/ffxiv.nix
   ];
 
   networking.hostName = "mango";
   boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.configurationLimit = 3;
+  boot.loader.systemd-boot.configurationLimit = 5;
   boot.loader.efi.canTouchEfiVariables = true;
   time.timeZone = "America/Bogota";
 
-  # Compatibility versions from this installation, not package versions.
+  
+  i18n.defaultLocale = "en_US.UTF-8";
+  users.users.andres = {
+    isNormalUser = true;
+    description = "Andres";
+    extraGroups = [ "networkmanager" "wheel" ];
+  };
+
+  
+  nixpkgs.config.allowUnfree = true;
+  hardware.graphics.enable = true;
+  services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.nvidia.open = true;
+  hardware.nvidia.modesetting.enable = true;
+
+
+  
+  nix.gc.automatic = true;
+  nix.gc.dates = "daily";
+  # Keep the latest five generations of each profile, including the system.
+  nix.gc.options = "--delete-older-than +5";
+
+  
   system.stateVersion = "26.11";
   home-manager = {
     useGlobalPkgs = true;
