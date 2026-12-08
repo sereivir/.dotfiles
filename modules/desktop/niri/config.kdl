@@ -1,8 +1,15 @@
-// Minimal Niri starting point. Edit and save this file; Niri live-reloads it.
-// Only changes to niri.nix (the Nix module itself) need a rebuild.
-// Waybar and other desktop services are started by systemd, not here.
-// Rofi launcher and Kitty terminal; no wallpaper is configured yet.
-// Monitor modes and positions are chosen automatically.
+
+output "DP-1" {
+    mode "1920x1080@165.001"
+    scale 1
+    position x=0 y=0
+}
+
+output "HDMI-A-1" {
+    mode "1920x1080@60.000"
+    scale 1
+    position x=1920 y=0
+}
 
 input {
     keyboard {
@@ -20,7 +27,7 @@ layout {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+O repeat=false { toggle-overview; }
-    Mod+Space repeat=false { spawn "rofi" "-show" "drun"; }
+    Mod+Space repeat=false { spawn  "fuzzel"; }
     Mod+Q repeat=false { spawn "kitty"; }
     Mod+Alt+L repeat=false { spawn "swaylock" "-f"; }
     Mod+Shift+Q repeat=false { close-window; }

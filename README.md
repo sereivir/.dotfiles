@@ -16,6 +16,18 @@ modules/
   desktop/rofi/rofi.nix       # Rofi launcher with Wayland support
   apps/discord/discord.nix    # Discord on Wayland (nixpkgs#596428 backport)
   apps/spotify/spotify.nix    # Spotify
+  apps/kitty/
+    kitty.nix                # Install Kitty and link its configuration
+    kitty.conf               # Editable terminal settings
+  apps/fastfetch/
+    fastfetch.nix            # Install Fastfetch and link its configuration
+    config.jsonc             # Editable system-information display settings
+  desktop/yazi/
+    yazi.nix                 # Enable Yazi and link its configuration
+    yazi.toml                # File manager settings
+    theme.toml               # Colors and styling
+    init.lua                 # Plugin setup
+    plugins/full-border.yazi/main.lua
 ```
 
 ## Apply safely
@@ -69,6 +81,30 @@ validate with `niri validate --config modules/desktop/niri/config.kdl`, and
 rebuild when changing the Nix module. `modules/desktop/niri/niri.nix` enables Niri.
 Home Manager links `~/.config/niri/config.kdl` to the repository file, so edits
 to `config.kdl` are live-reloaded without rebuilding.
+
+### Kitty, Yazi, and Fastfetch configuration
+
+These applications have their own modules rather than package declarations
+in `mango/mango.nix`. Home Manager creates links from your home configuration
+to editable files beside each module:
+
+| Home configuration | Repository source |
+| --- | --- |
+| `~/.config/kitty/kitty.conf` | `modules/apps/kitty/kitty.conf` |
+| `~/.config/fastfetch/config.jsonc` | `modules/apps/fastfetch/config.jsonc` |
+| `~/.config/yazi/yazi.toml` | `modules/desktop/yazi/yazi.toml` |
+| `~/.config/yazi/theme.toml` | `modules/desktop/yazi/theme.toml` |
+| `~/.config/yazi/init.lua` | `modules/desktop/yazi/init.lua` |
+| `~/.config/yazi/plugins/full-border.yazi` | `modules/desktop/yazi/plugins/full-border.yazi` |
+
+The existing Yazi settings and full-border plugin were copied into the
+repository. Kitty starts with its defaults; Fastfetch has an editable list
+of common information modules. On the first activation, conflicting unmanaged
+files are preserved with the `.backup` extension.
+
+After rebuilding once to create the links, configuration edits do not need a
+rebuild: reload Kitty with Ctrl+Shift+F5, restart Yazi, or run Fastfetch again.
+Changes to the `.nix` modules or the list of linked files still need a rebuild.
 
 ## NixOS and Home Manager
 

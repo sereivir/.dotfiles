@@ -8,6 +8,9 @@
     ../modules/desktop/rofi/rofi.nix
     ../modules/apps/discord/discord.nix
     ../modules/apps/spotify/spotify.nix
+    ../modules/apps/kitty/kitty.nix
+    ../modules/apps/fastfetch/fastfetch.nix
+    ../modules/desktop/yazi/yazi.nix
     ../modules/ai/opencode/opencode.nix
   ];
 
@@ -21,7 +24,6 @@
 
   programs.git.enable = true;
   programs.firefox.enable = true;
-  programs.yazi.enable = true;
 
   programs.neovim = {
     enable = true;
@@ -31,14 +33,12 @@
   };
 
   environment.systemPackages = with pkgs; [
-    kitty
     curl
     wget
     unzip
     ripgrep
     fd
     vscode
-    fastfetch
   ];
 
   networking.hostName = "mango";

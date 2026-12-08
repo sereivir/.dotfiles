@@ -1,10 +1,8 @@
 { config, pkgs, ... }:
 
 {
-  # System configuration
   programs.niri.enable = true;
 
-  # Password-prompting login on tty1, followed by a Niri session.
   services.greetd = {
     enable = true;
     useTextGreeter = true;
@@ -14,10 +12,6 @@
     };
   };
 
-  # Niri's NixOS module already enables portals, polkit, GNOME Keyring,
-  # swaylock's PAM configuration, and the niri-session PATH fix.
-
-  # Personal configuration
   home-manager.users.andres =
     { config, pkgs, ... }:
     {

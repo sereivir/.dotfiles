@@ -1,0 +1,45 @@
+# Inspired by the README screenshot, not an exact upstream preset.
+# Linked from ~/.config/yazi: restart Yazi after editing. Built-in icons remain enabled.
+[mgr]
+cwd = { fg = "#73daca", bold = true }
+border_symbol = "│"
+border_style = { fg = "#a9b1d6" }
+
+[indicator]
+parent = { fg = "#1a1b26", bg = "#7aa2f7" }
+current = { fg = "#1a1b26", bg = "#7aa2f7" }
+preview = { underline = true }
+padding = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+normal_alt = { fg = "#7aa2f7", bg = "#414868" }
+select_main = { fg = "#1a1b26", bg = "#bb9af7", bold = true }
+select_alt = { fg = "#bb9af7", bg = "#414868" }
+unset_main = { fg = "#1a1b26", bg = "#f7768e", bold = true }
+unset_alt = { fg = "#f7768e", bg = "#414868" }
+
+[tabs]
+active = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+inactive = { fg = "#7aa2f7", bg = "#414868" }
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+perm_type = { fg = "#9ece6a" }
+perm_read = { fg = "#e0af68" }
+perm_write = { fg = "#f7768e" }
+perm_exec = { fg = "#73daca" }
+perm_sep = { fg = "#565f89" }
+
+[filetype]
+rules = [
+  { mime = "**/image/*", fg = "#73daca" },
+  { mime = "**/{audio,video}/*", fg = "#e0af68" },
+  { mime = "**/application/pdf", fg = "#9ece6a" },
+  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*}", fg = "#bb9af7" },
+  { url = "*", is = "orphan", fg = "#f7768e" },
+  { url = "*", is = "exec", fg = "#9ece6a" },
+  { url = "*/", fg = "#7aa2f7" },
+  { url = "*", fg = "#c0caf5" },
+]
